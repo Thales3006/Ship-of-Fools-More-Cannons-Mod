@@ -1,0 +1,34 @@
+name: Checks
+
+# These checks do not need the game: the plugin itself can only be compiled on a
+# machine that has Ship of Fools and BepInEx's generated interop assemblies.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, so commit messages can be checked too
+      - name: Check files, history and version
+        run: python3 .github/scripts/check_repo.py
+
+  formatting:
+    name: C# formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Check whitespace formatting
+        run: dotnet format whitespace src/MoreCannons --folder --verify-no-changes
