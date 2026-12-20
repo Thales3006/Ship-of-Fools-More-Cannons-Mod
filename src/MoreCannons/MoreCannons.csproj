@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>MoreCannons</AssemblyName>
+    <RootNamespace>MoreCannons</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- No .pdb: otherwise the DLL embeds the absolute path of the machine that built it. -->
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- Where the game is installed. In order of priority:
+       1. dotnet build -p:GameDir="/path/to/Ship of Fools"
+       2. a git-ignored GameDir.props at the repo root (see README)
+       3. the SOF_GAME_DIR environment variable
+       4. the default Steam library on Linux -->
+  <Import Project="$(MSBuildThisFileDirectory)../../GameDir.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)../../GameDir.props')" />
+
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(SOF_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Ship of Fools</GameDir>
+    <BepInExDir>$(GameDir)/BepInEx</BepInExDir>
+  </PropertyGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(BepInExDir)/interop/Core.dll')"
+           Text="BepInEx interop assemblies not found in '$(BepInExDir)'. Install BepInEx 6 (IL2CPP), launch the game once so it generates BepInEx/interop, and point GameDir at the game folder (see README)." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExDir)/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Il2CppSystem.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Unity.Netcode.Runtime.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(NoDeploy)' != 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)/plugins/MoreCannons" />
+  </Target>
+
+</Project>
